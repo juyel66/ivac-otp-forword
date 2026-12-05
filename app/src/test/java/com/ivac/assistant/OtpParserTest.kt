@@ -175,8 +175,14 @@ class OtpParserTest {
         assertTrue(OtpParser.isAllowedSender("IVACBD"))
         assertTrue(OtpParser.isAllowedSender("IVAC"))
         assertTrue(OtpParser.isAllowedSender("AD-IVAC"))
+        assertTrue(OtpParser.isAllowedSender("AD-IVACBD"))
+        assertTrue(OtpParser.isAllowedSender("MD-IVACBD"))
+        assertTrue(OtpParser.isAllowedSender("GP-IVACBD"))
+        assertTrue(OtpParser.isAllowedSender("ROBI-IVAC"))
         assertTrue(OtpParser.isAllowedSender("BTCL"))
         assertTrue(OtpParser.isAllowedSender("InfoSMS"))
+        assertTrue(OtpParser.isAllowedSender("TELETALK"))
+        assertTrue(OtpParser.isAllowedSender("BD-IVAC"))
 
         // Disallowed / blocked senders
         assertFalse(OtpParser.isAllowedSender("bKash"))
@@ -225,5 +231,24 @@ class OtpParserTest {
         val message = "IVAC ভেরিফিকেশন কোড ৪২০৩১৮"
         val otp = OtpParser.extractOtp(message)
         assertEquals("420318", otp)
+    }
+
+    // 15. Dot separated words extraction
+    @Test
+    fun testDotSeparatedWordsExtraction() {
+        val message = "Sequence: Two.Nine.Two.Four.Zero.Nine."
+        val otp = OtpParser.extractOtp(message)
+        assertEquals("292409", otp)
+    }
+
+    // 16. Empty custom filter lists fallback to defaults
+    @Test
+    fun testEmptyFilterListsFallbackToDefaults() {
+        assertTrue(OtpParser.isAllowedSender("IVAC_BD", emptyList()))
+        assertTrue(OtpParser.isAllowedSender("AD-IVAC", emptyList()))
+        assertFalse(OtpParser.isAllowedSender("bKash", emptyList()))
+
+        assertTrue(OtpParser.hasIvacContext("For security, type the following sequence when prompted", emptyList()))
+        assertFalse(OtpParser.hasIvacContext("Hello world", emptyList()))
     }
 }

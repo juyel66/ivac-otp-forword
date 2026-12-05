@@ -25,16 +25,28 @@ object OtpParser {
         "IVAC_BD",
         "IVACBD",
         "IVAC",
+        "IVAC-BD",
+        "AD-IVAC",
+        "AD-IVACBD",
+        "MD-IVAC",
+        "MD-IVACBD",
+        "VK-IVAC",
+        "VK-IVACBD",
+        "BL-IVAC",
+        "BL-IVACBD",
+        "GP-IVAC",
+        "GP-IVACBD",
+        "ROBI-IVAC",
+        "ROBI-IVACBD",
+        "AIRTEL-IVAC",
+        "AIRTEL-IVACBD",
+        "TELETALK",
         "BTCL",
         "INFOSMS",
-        "AD-IVAC",
-        "MD-IVAC",
-        "VK-IVAC",
-        "BL-IVAC",
-        "GP-IVAC",
-        "ROBI-IVAC",
-        "AIRTEL-IVAC",
-        "TELETALK"
+        "INFO_SMS",
+        "BD-IVAC",
+        "BDI-IVAC",
+        "BDI-IVACBD"
     )
 
     val DEFAULT_KEYWORD_PATTERNS = listOf(
@@ -102,7 +114,7 @@ object OtpParser {
     )
 
     private val NUMBER_WORD_REGEX = Regex("(?i)\\b(zero|one|two|three|four|five|six|seven|eight|nine)\\b")
-    private val ALLOWED_SEPARATOR_REGEX = Regex("^[-\\s,]+$")
+    private val ALLOWED_SEPARATOR_REGEX = Regex("^[-\\s,\\.]+$")
 
     /**
      * Converts an individual English number word to a numeric character (0-9).
@@ -127,9 +139,10 @@ object OtpParser {
         }
 
         val normalizedSender = cleanSender.replace("_", "").replace("-", "")
+        val patterns = if (allowedPatterns.isEmpty()) DEFAULT_SENDER_PATTERNS else allowedPatterns
 
         // 2. Check allowlist
-        return allowedPatterns.any { pattern ->
+        return patterns.any { pattern ->
             val cleanPattern = pattern.trim().uppercase(Locale.ROOT)
             val normalizedPattern = cleanPattern.replace("_", "").replace("-", "")
 
@@ -152,8 +165,10 @@ object OtpParser {
             return false
         }
 
+        val keywords = if (requiredKeywords.isEmpty()) DEFAULT_KEYWORD_PATTERNS else requiredKeywords
+
         // 2. Check for required IVAC keywords or security phrases
-        return requiredKeywords.any { keyword ->
+        return keywords.any { keyword ->
             upperBody.contains(keyword.uppercase(Locale.ROOT))
         }
     }
